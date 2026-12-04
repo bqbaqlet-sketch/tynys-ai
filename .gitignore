@@ -1,0 +1,14 @@
+node_modules/
+.next/
+.next-dev/
+.next-pages/
+.next-retired-*/
+.sites-runtime/
+.sites/
+dist/
+out/
+.env*
+!.env.example
+*.tsbuildinfo
+*.log
+.vercel/

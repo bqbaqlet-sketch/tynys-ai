@@ -1,0 +1,39 @@
+name: Publish Tynys AI to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v6
+      - uses: actions/configure-pages@v5
+        id: pages
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:pages
+        env:
+          NEXT_PUBLIC_TYNYS_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          NEXT_PUBLIC_TYNYS_API_BASE_URL: ${{ vars.TYNYS_API_BASE_URL }}
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: out
+      - uses: actions/deploy-pages@v4
+        id: deployment
